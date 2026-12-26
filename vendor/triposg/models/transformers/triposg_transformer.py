@@ -104,10 +104,10 @@ from diffusers.models.embeddings import (
     Timesteps,
 )
 from diffusers.models.modeling_utils import ModelMixin
+from torch.nn import LayerNorm  # diffusers 0.43 dropped its copy
 from diffusers.models.normalization import (
     AdaLayerNormContinuous,
     FP32LayerNorm,
-    LayerNorm,
 )
 from diffusers.utils import (
     USE_PEFT_BACKEND,
