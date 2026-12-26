@@ -1,0 +1,4 @@
+trimesh
+scipy
+einops
+opencv-python-headless
