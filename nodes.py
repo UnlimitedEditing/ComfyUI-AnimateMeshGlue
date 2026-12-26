@@ -254,8 +254,8 @@ class AnimateMeshRun:
             "guidance": ("FLOAT", {"default": 1.4, "min": 1.0, "max": 5.0, "step": 0.1}),
             "turn_degrees": ("FLOAT", {"default": 0.0, "min": -360.0, "max": 360.0}),
             "smoothing": ("FLOAT", {"default": 0.5, "min": 0.0, "max": 5.0, "step": 0.1}),
-            "preview_width": ("INT", {"default": 1280, "min": 0, "max": 2048}),
-            "preview_height": ("INT", {"default": 640, "min": 0, "max": 1024}),
+            "preview_width": ("INT", {"default": 1280, "min": 0, "max": 16384}),
+            "preview_height": ("INT", {"default": 640, "min": 0, "max": 16384}),
         }}
 
     RETURN_TYPES = ("STRING", "IMAGE")
@@ -320,7 +320,7 @@ def animate(rgb, mask, mesh_path, fps, seed, steps, guidance, turn, smoothing, p
     from .preview import compose, render_views
 
     t = time.perf_counter()
-    panel = min(ph or 640, (pw // 2) or 640) // 4 * 4
+    panel = min(1024, max(256, min(ph or 640, (pw // 2) or 640))) // 4 * 4
     views = render_views(animation.mesh, animation.vertices, panel // 2, AZIMUTHS, device)
     sheet = compose(rgb, views, panel, AZIMUTHS)
     log(f"preview {time.perf_counter() - t:.1f} s")
