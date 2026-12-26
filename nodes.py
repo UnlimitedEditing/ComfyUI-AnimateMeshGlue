@@ -205,6 +205,22 @@ def _usable_glb(path):
     return out
 
 
+def _outer_surface_only(representation):
+    """Hollow models: let only the outer skin drive the motion (see shell.py)."""
+    from .shell import keep_outer
+
+    load = representation.load
+
+    def outer(asset):
+        ref = load(asset)
+        hidden = keep_outer(ref, representation.device)
+        if hidden:
+            log(f"hollow model: {hidden:.0%} of the surface is hidden inside, it follows the outer skin")
+        return ref
+
+    representation.load = outer
+
+
 def _turn_reference(representation, degrees):
     """Make ``representation.load`` turn the reference about +Y in the model frame only: the
     motion model sees the turned mesh, the output keeps the orientation of the input GLB."""
@@ -307,6 +323,7 @@ def animate(rgb, mask, mesh_path, fps, seed, steps, guidance, turn, smoothing, p
             Config(seed=int(seed), num_steps=int(steps), guidance_scale=float(guidance)))
     pipeline.representation.config.smoothing = float(smoothing)
     _bridge_loose_pieces(pipeline.representation)
+    _outer_surface_only(pipeline.representation)
     if turn % 360:
         _turn_reference(pipeline.representation, turn)
     animation = pipeline.animate(images, asset=_usable_glb(mesh_path))
