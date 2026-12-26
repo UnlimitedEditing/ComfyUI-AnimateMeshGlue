@@ -165,17 +165,22 @@ WEIGHTS = {  # folder under models/animatemesh -> (repo, path in the repo)
 
 
 def _weights_root():
-    """models/animatemesh with the bundled configs next to the staged weights."""
-    root = os.path.join(folder_paths.models_dir, "animatemesh")
-    shutil.copytree(os.path.join(HERE, "configs"), root, dirs_exist_ok=True)
+    """A private folder with the bundled configs and links to the staged weights (the models
+    folder can be shared and read-only, so nothing is written there)."""
+    staged = os.path.join(folder_paths.models_dir, "animatemesh")
+    root = tempfile.mkdtemp(prefix="animatemesh_")
     for rel, (repo, name) in WEIGHTS.items():
-        dest = os.path.join(root, *rel.split("/"))
-        if not os.path.isfile(dest):
+        folder = os.path.join(root, *rel.split("/")[:-1])
+        os.makedirs(folder, exist_ok=True)
+        for config in glob.glob(os.path.join(HERE, "configs", *rel.split("/")[:-1], "*.json")):
+            shutil.copyfile(config, os.path.join(folder, os.path.basename(config)))
+        source = os.path.join(staged, *rel.split("/"))
+        if not os.path.isfile(source):
             log(f"NOT STAGED, downloading in-run: {rel}")
             from huggingface_hub import hf_hub_download
 
-            os.makedirs(os.path.dirname(dest), exist_ok=True)
-            shutil.copyfile(hf_hub_download(repo, name), dest)
+            source = hf_hub_download(repo, name)
+        os.symlink(os.path.realpath(source), os.path.join(folder, rel.split("/")[-1]))
     return root
 
 
