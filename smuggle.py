@@ -52,8 +52,8 @@ def reconstruct_from_arrays(arrays):
 
     if len(parsed) != chunk_count:
         raise ValueError(
-            f"expected {chunk_count} chunk image(s) but got {len(parsed)}; "
-            f"wire every chunk PNG into this node's images input")
+            f"this 3D model is stored in {chunk_count} PNGs but {len(parsed)} arrived; "
+            f"give all of them (/image1: /image2: ...), any order")
     indices = [d["chunk_index"] for d in parsed]
     if indices != list(range(chunk_count)):
         raise ValueError(f"chunk indices are wrong or duplicated: {indices}")

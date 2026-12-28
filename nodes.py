@@ -81,9 +81,17 @@ def _read_video(path, max_frames, fps):
 
 def _mesh_from_pngs(paths):
     """GLB bytes from Meshsmuggler PNG chunk(s) ("M3DS" container)."""
-    from .smuggle import reconstruct_from_arrays
+    from .smuggle import MAGIC, reconstruct_from_arrays
 
-    return reconstruct_from_arrays([np.asarray(Image.open(p).convert("RGB")) for p in paths])[0]
+    arrays = [np.asarray(Image.open(p).convert("RGB")) for p in paths]
+    # trellis2-native also returns its colour map as an ordinary picture, in no fixed order: skip anything that is not model data
+    chunks = [a for a in arrays if a.reshape(-1)[:len(MAGIC)].tobytes() == MAGIC]
+    if len(chunks) < len(arrays):
+        log(f"skipped {len(arrays) - len(chunks)} picture(s) that hold no model data")
+    if not chunks:
+        raise ValueError("none of the pictures holds 3D model data. Send the noise-like PNG(s) from trellis2-native, "
+                         "as the original files: a resized or re-compressed copy does not work")
+    return reconstruct_from_arrays(chunks)[0]
 
 
 class AnimateMeshInputs:
